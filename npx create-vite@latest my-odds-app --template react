@@ -1,0 +1,96 @@
+import React, { useState } from 'react';
+const homeExp = homeAttack * awayDefense * homeAdvantage;
+const awayExp = awayAttack * homeDefense;
+return { homeExp, awayExp };
+}
+
+
+// Skapa sannolikhetsmatris för slutresultat (0..maxGoals)
+function scoreProbabilityMatrix() {
+const { homeExp, awayExp } = expectedGoals();
+const matrix = [];
+for (let i = 0; i <= maxGoals; i++) {
+matrix[i] = [];
+for (let j = 0; j <= maxGoals; j++) {
+matrix[i][j] = poisson(i, homeExp) * poisson(j, awayExp);
+}
+}
+return { matrix, homeExp, awayExp };
+}
+
+
+function summarizeProbabilities() {
+const { matrix } = scoreProbabilityMatrix();
+let homeWin = 0, draw = 0, awayWin = 0;
+for (let i = 0; i <= maxGoals; i++) {
+for (let j = 0; j <= maxGoals; j++) {
+const p = matrix[i][j];
+if (i > j) homeWin += p;
+else if (i === j) draw += p;
+else awayWin += p;
+}
+}
+return { homeWin, draw, awayWin };
+}
+
+
+const { homeExp, awayExp } = expectedGoals();
+const { homeWin, draw, awayWin } = summarizeProbabilities();
+
+
+return (
+<div className="min-h-screen bg-gray-50 p-6 font-sans">
+<div className="max-w-3xl mx-auto bg-white rounded-2xl shadow p-6">
+<h1 className="text-2xl font-bold mb-4">Fotbolls-odds — starter</h1>
+<p className="text-sm text-gray-600 mb-6">En enkel demo som visar hur man kan räkna sannolikheter med Poisson. Tanken är att byta ut värdena mot riktiga ratings från backend/API senare.</p>
+
+
+<div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+<div>
+<label className="block text-xs font-medium text-gray-700">Hemmalag: attack</label>
+<input type="number" step="0.01" value={homeAttack} onChange={(e)=>setHomeAttack(parseFloat(e.target.value))} className="mt-1 block w-full rounded p-2 border" />
+<label className="block text-xs font-medium text-gray-700 mt-2">Hemmalag: defense</label>
+<input type="number" step="0.01" value={homeDefense} onChange={(e)=>setHomeDefense(parseFloat(e.target.value))} className="mt-1 block w-full rounded p-2 border" />
+<label className="block text-xs font-medium text-gray-700 mt-2">Hemmavorteffekt</label>
+<input type="number" step="0.01" value={homeAdvantage} onChange={(e)=>setHomeAdvantage(parseFloat(e.target.value))} className="mt-1 block w-full rounded p-2 border" />
+</div>
+
+
+<div>
+<label className="block text-xs font-medium text-gray-700">Bortalag: attack</label>
+<input type="number" step="0.01" value={awayAttack} onChange={(e)=>setAwayAttack(parseFloat(e.target.value))} className="mt-1 block w-full rounded p-2 border" />
+<label className="block text-xs font-medium text-gray-700 mt-2">Bortalag: defense</label>
+<input type="number" step="0.01" value={awayDefense} onChange={(e)=>setAwayDefense(parseFloat(e.target.value))} className="mt-1 block w-full rounded p-2 border" />
+</div>
+</div>
+
+
+<div className="mb-4">
+<h2 className="text-lg font-semibold">Förväntade mål</h2>
+<p className="text-sm text-gray-700">Hem: {homeExp.toFixed(2)} — Borta: {awayExp.toFixed(2)}</p>
+</div>
+
+
+<div className="mb-6 grid grid-cols-3 gap-4">
+<div className="p-4 bg-gray-100 rounded">
+<div className="text-xs text-gray-500">Hemvinst</div>
+<div className="text-xl font-bold">{(homeWin*100).toFixed(1)} %</div>
+</div>
+<div className="p-4 bg-gray-100 rounded">
+<div className="text-xs text-gray-500">Oavgjort</div>
+<div className="text-xl font-bold">{(draw*100).toFixed(1)} %</div>
+</div>
+<div className="p-4 bg-gray-100 rounded">
+<div className="text-xs text-gray-500">Bortavinst</div>
+<div className="text-xl font-bold">{(awayWin*100).toFixed(1)} %</div>
+</div>
+</div>
+
+
+<div className="text-sm text-gray-600">Notera: detta är en förenklad modell. I en riktig produkt använder du data från API:er, viktar form, spelarstatistik, skador, matchviktningar, osv — och beräknar sannolikheter på backend.</div>
+
+
+</div>
+</div>
+);
+}
